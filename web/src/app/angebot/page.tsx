@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { RichText } from "@/components/RichText";
-import { CtaBand, Indications, Methods, PageHeader } from "@/components/Sections";
+import { OpenFromHash } from "@/components/OpenFromHash";
+import { CtaBand, Indications, MethodsAccordion, PageHeader } from "@/components/Sections";
 import { filled, getSettings } from "@/lib/sanity";
 
 export const metadata: Metadata = {
@@ -16,8 +17,9 @@ export default async function OfferPage() {
     <>
       <PageHeader eyebrow="Angebot" title={settings.methodsTitle ?? "Angebot"} intro={settings.methodsIntro} />
       {filled(settings.methods) && (
-        <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 sm:pb-20">
-          <Methods methods={settings.methods} withImages />
+        <section className="mx-auto max-w-4xl px-4 pb-16 sm:px-6 sm:pb-20">
+          <MethodsAccordion methods={settings.methods} />
+          <OpenFromHash />
         </section>
       )}
       {settings.offerText && (

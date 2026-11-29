@@ -34,21 +34,66 @@ export function Indications({ settings, headingLevel = 2 }: { settings: SiteSett
   );
 }
 
-/** Behandlungsmethoden: kompakt (Startseite) oder mit Bildern (Angebot) */
-export function Methods({ methods, withImages = false }: { methods: Method[]; withImages?: boolean }) {
+/** Behandlungsmethoden als kompakte Karten (Startseite): Text auf drei Zeilen gekürzt, Klick öffnet die Methode
+ * im Akkordeon auf der Seite «Angebot» */
+export function Methods({ methods }: { methods: Method[] }) {
   return (
     <ul className="reveal-row grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {methods.map((m) => (
-        <li key={m._key} className="reveal method-card flex flex-col overflow-hidden rounded-3xl border border-line bg-white">
-          {withImages && m.image && <Photo image={m.image} alt={m.name} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" crop={{ width: 800, height: 560 }} className="aspect-[10/7]" />}
-          <div className="flex flex-1 flex-col gap-2 p-6">
+        <li key={m._key} className="reveal">
+          <Link
+            href={`/angebot#${methodAnchor(m.name)}`}
+            className="method-card flex h-full flex-col gap-2 rounded-3xl border border-line bg-white p-6"
+          >
             <h3 className="font-display text-2xl font-semibold text-navy">{m.name}</h3>
-            {m.text && <p className="text-muted">{m.text}</p>}
-          </div>
+            {m.text && <p className="line-clamp-3 text-muted">{m.text}</p>}
+            <span className="mt-auto pt-2 text-sm font-semibold text-navy">Mehr erfahren →</span>
+          </Link>
         </li>
       ))}
     </ul>
   );
+}
+
+/** Methoden als Akkordeon (Seite «Angebot»): Name sichtbar, Text und Bild klappen auf. Ohne JavaScript (<details>),
+ * per Tastatur bedienbar; der Text steht trotzdem im HTML (gut für Google). Anker pro Methode: /angebot#<kurzname> */
+export function MethodsAccordion({ methods }: { methods: Method[] }) {
+  return (
+    <ul className="reveal-row flex flex-col gap-3">
+      {methods.map((m, i) => (
+        <li key={m._key} id={methodAnchor(m.name)} className="reveal scroll-mt-28">
+          <details className="method-item group overflow-hidden rounded-3xl border border-line bg-white open:border-sage/40 open:shadow-[0_12px_30px_-18px_rgb(9_45_92/0.35)]">
+            <summary className="flex cursor-pointer list-none items-center gap-4 px-5 py-4 sm:px-7 sm:py-5 [&::-webkit-details-marker]:hidden">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-sage-light font-semibold text-sage" aria-hidden>
+                {i + 1}
+              </span>
+              <h3 className="flex-1 font-display text-2xl font-semibold text-navy sm:text-3xl">{m.name}</h3>
+              <svg viewBox="0 0 24 24" className="size-6 shrink-0 text-navy transition-transform duration-300 group-open:rotate-180" aria-hidden>
+                <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </summary>
+            <div className={`grid gap-6 px-5 pb-6 sm:px-7 sm:pb-7 ${m.image ? "md:grid-cols-[1fr_16rem]" : ""}`}>
+              {m.text && <p className="whitespace-pre-line text-lg leading-relaxed text-muted">{m.text}</p>}
+              {m.image && (
+                <Photo image={m.image} alt={m.name} sizes="16rem" crop={{ width: 640, height: 480 }} className="aspect-[4/3] rounded-2xl" />
+              )}
+            </div>
+          </details>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Kurzname einer Methode für Anker-Links, z. B. «Manuelle Lymphdrainage» → manuelle-lymphdrainage */
+export function methodAnchor(name: string) {
+  return name
+    .toLowerCase()
+    .replace(/ä/g, "ae")
+    .replace(/ö/g, "oe")
+    .replace(/ü/g, "ue")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
 }
 
 /** Abschluss jeder Seite: Melindas Ziel, Knopf zur Anfrage, Hinweis zur tierärztlichen Betreuung */

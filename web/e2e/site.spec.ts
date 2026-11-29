@@ -104,3 +104,23 @@ test("Impressum und Datenschutz mit Kontaktangaben aus dem Studio", async ({ pag
   await page.goto("/datenschutz");
   await expect(page.getByRole("heading", { name: "Terminanfrage und Kontakt" })).toBeVisible();
 });
+
+test("Angebot: Methoden als Akkordeon, Karte auf der Startseite öffnet die passende Methode", async ({ page }) => {
+  await mockServices(page);
+  await page.goto("/angebot");
+  const massage = page.locator("details", { has: page.getByRole("heading", { name: "Testmassage" }) });
+  // Zu Beginn zugeklappt: Text nicht sichtbar, Klick auf den Titel klappt auf und wieder zu
+  await expect(massage.getByText("Lockert die Muskeln.")).toBeHidden();
+  await massage.locator("summary").click();
+  await expect(massage.getByText("Lockert die Muskeln.")).toBeVisible();
+  await expect(massage.getByRole("img", { name: "Massage" })).toBeVisible();
+  await massage.locator("summary").click();
+  await expect(massage.getByText("Lockert die Muskeln.")).toBeHidden();
+
+  // Von der Startseite: Karte «Testtraining» → /angebot#testtraining, dort schon aufgeklappt
+  await page.goto("/");
+  await page.getByRole("link", { name: /Testtraining/ }).click();
+  await expect(page).toHaveURL(/\/angebot#testtraining$/);
+  await expect(page.locator("#testtraining details")).toHaveAttribute("open", "");
+  await expect(page.getByText("Mehr Kraft und Koordination.")).toBeVisible();
+});
