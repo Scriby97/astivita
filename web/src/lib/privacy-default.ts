@@ -25,7 +25,10 @@ Wenn du mir über das Formular eine Anfrage schickst, bearbeite ich die Angaben,
 - Angaben zu deinem Hund (Name, Rasse, Alter) und dein Anliegen
 - deine Wunschtermine und deine Nachricht
 
-Das Formular wird über den Dienst Web3Forms per E-Mail an mich weitergeleitet. Dessen Server können sich ausserhalb der Schweiz befinden.
+Das Formular wird über den Dienst Web3Forms (Web3Creative, Indien) per E-Mail an mich weitergeleitet. Die Server von Web3Forms stehen in den USA. Web3Forms speichert die Anfragen nach eigenen Angaben nicht, bewahrt aber Server-Protokolle mit Personendaten rund zwei Monate auf. Die USA haben aus Sicht der Schweiz nicht in jedem Fall einen angemessenen Datenschutz; die Übermittlung ist zulässig, weil sie für die Vereinbarung eines Termins mit dir nötig ist (Art. 17 Abs. 1 lit. b DSG).
+
+## E-Mail
+Mein E-Mail-Postfach wird von Google (Google Workspace; Google Ireland Ltd. und Google LLC, USA) betrieben. Anfragen aus dem Formular und E-Mails, die du mir direkt schreibst, werden dort gespeichert; dabei können Daten auch in den USA bearbeitet werden. Google ist nach eigenen Angaben unter dem Swiss-U.S. Data Privacy Framework zertifiziert.
 
 Ich verwende diese Angaben ausschliesslich, um deine Anfrage zu beantworten, einen Termin mit dir zu vereinbaren und die Behandlung deines Hundes vorzubereiten. Ich gebe sie nicht weiter, ausser du wünschst ausdrücklich, dass ich mich zum Beispiel mit deiner Tierärztin oder deinem Tierarzt abspreche.
 
@@ -47,4 +50,4 @@ Schreib mir dafür einfach eine E-Mail. Wenn du der Meinung bist, dass ich deine
 ## Änderungen
 Ich passe diese Datenschutzerklärung an, wenn sich die Website oder die eingesetzten Dienste ändern. Es gilt die jeweils aktuelle Fassung auf dieser Seite.
 
-Stand: November 2026`;
+Stand: 29. November 2026`;
