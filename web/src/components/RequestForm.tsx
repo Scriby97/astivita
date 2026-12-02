@@ -22,12 +22,26 @@ const notice =
   "2 Stunden vor der Therapie nicht mehr füttern. Tierarztberichte und Röntgenbilder bitte mitbringen. Den ausführlichen Anamnesebogen erhältst du mit der Terminbestätigung. Die Therapie ersetzt keine tierärztliche Abklärung.";
 
 const optional = <span className="font-normal text-muted">(optional)</span>;
+
+type Kind = "first" | "followUp" | "question";
+/** Die Anliegen kommen aus dem Studio; erkannt wird «Folgetermin» bzw. «Frage» am Wortlaut, alles andere gilt als erster Termin */
+export function requestKind(type: string): Kind {
+  const t = type.toLowerCase();
+  if (t.includes("folge")) return "followUp";
+  if (t.includes("frage")) return "question";
+  return "first";
+}
 const labelClass = "flex flex-col gap-1 text-sm font-medium";
 
 // Terminanfrage mit Fragebogen (wie Melindas Papierformular): geht per E-Mail an Melinda (Web3Forms),
 // sie meldet sich mit einem Terminvorschlag
 export function RequestForm({ requestTypes }: { requestTypes: string[] }) {
   const [status, setStatus] = useState<Status>("idle");
+  const [type, setType] = useState(requestTypes[0] ?? "");
+  const kind = requestKind(type);
+  // Beim Folgetermin ist freiwillig, was sich seit dem ersten Termin nicht ändert
+  const first = kind === "first";
+  const opt = (label: string) => (first ? label : <span>{label} {optional}</span>);
   const [sex, setSex] = useState("");
   const [vet, setVet] = useState("");
   const [health, setHealth] = useState<Record<number, string>>({});
@@ -37,9 +51,23 @@ export function RequestForm({ requestTypes }: { requestTypes: string[] }) {
     setStatus("sending");
     const form = new FormData(event.currentTarget);
     const get = (key: string) => String(form.get(key) ?? "").trim();
+    const or = (value: string) => value || "–";
     const healthLines = healthItems.map((item, i) => [item, get(`health${i}`) === "ja" ? `ja – ${get(`health${i}Detail`)}` : "nein"] as const);
     const flagged = healthLines.filter(([, answer]) => answer !== "nein").map(([item]) => item);
     try {
+      if (kind === "question") {
+        await sendForm({
+          subject: `${get("type")} von ${get("name")}`,
+          botcheck: form.get("botcheck"),
+          Anliegen: get("type"),
+          Name: get("name"),
+          Telefon: or(get("phone")),
+          email: get("email"),
+          Frage: get("question"),
+        });
+        setStatus("success");
+        return;
+      }
       await sendForm({
         subject: `Terminanfrage: ${get("dog")} (${get("type")}) von ${get("name")}`,
         botcheck: form.get("botcheck"),
@@ -50,17 +78,17 @@ export function RequestForm({ requestTypes }: { requestTypes: string[] }) {
         email: get("email"),
         // 2 Hund
         Hund: get("dog"),
-        Rasse: get("breed"),
-        Alter: get("age"),
-        "Gewicht (ca.)": get("weight"),
-        Geschlecht: [get("sex"), form.get("neutered") ? "kastriert / sterilisiert" : "nicht kastriert / sterilisiert"].join(", "),
+        Rasse: or(get("breed")),
+        Alter: or(get("age")),
+        "Gewicht (ca.)": or(get("weight")),
+        Geschlecht: get("sex") ? [get("sex"), form.get("neutered") ? "kastriert / sterilisiert" : "nicht kastriert / sterilisiert"].join(", ") : "–",
         ...(get("sex") === "Hündin" && { "Läufig / trächtig": get("female") }),
         // 3 Grund der Anfrage
-        Problem: get("problem"),
-        "Seit wann": [get("onset"), get("since")].filter(Boolean).join(", seit "),
+        [first ? "Problem" : "Veränderung seit dem letzten Termin"]: get("problem"),
+        "Seit wann": or([get("onset"), get("since")].filter(Boolean).join(", seit ")),
         Schmerzen: get("pain"),
         "Tierärztlich abgeklärt":
-          get("vet") === "ja" ? `ja – Praxis: ${get("vetPractice")}` : "nein",
+          get("vet") === "ja" ? `ja – Praxis: ${get("vetPractice")}` : or(get("vet")),
         "Rücksprache mit Tierarzt erlaubt": form.get("vetContact") ? "ja" : "nein",
         // 4 Wichtig für eine sichere Behandlung
         "Wichtig für die Behandlung": flagged.length ? `Bitte beachten: ${flagged.join(", ")}` : "überall «nein»",
@@ -78,9 +106,11 @@ export function RequestForm({ requestTypes }: { requestTypes: string[] }) {
       <div id="anfrage" className="flex flex-col gap-3 rounded-3xl bg-white p-8 shadow-sm" role="status">
         <h2 className="font-display text-4xl font-semibold text-navy">Danke für deine Anfrage!</h2>
         <p className="text-muted">Ich melde mich so bald wie möglich bei dir, um einen Termin zu vereinbaren.</p>
-        <p className="rounded-2xl bg-sage-light p-4 text-sm text-ink">
-          <strong>Bitte beachten:</strong> {notice}
-        </p>
+        {kind !== "question" && (
+          <p className="rounded-2xl bg-sage-light p-4 text-sm text-ink">
+            <strong>Bitte beachten:</strong> {notice}
+          </p>
+        )}
       </div>
     );
   }
@@ -89,7 +119,13 @@ export function RequestForm({ requestTypes }: { requestTypes: string[] }) {
     <form id="anfrage" onSubmit={handleSubmit} className="flex flex-col gap-8 rounded-3xl bg-white p-6 shadow-sm sm:p-8">
       <div className="flex flex-col gap-2">
         <h2 className="font-display text-3xl font-semibold text-navy">Anfrage</h2>
-        <p className="text-sm text-muted">Bitte fülle die Anfrage vollständig aus. Nur so kann ich den Termin passend planen und deinen Hund sicher behandeln.</p>
+        <p className="text-sm text-muted">
+          {kind === "question"
+            ? "Schreib mir deine Frage, ich melde mich bei dir."
+            : kind === "followUp"
+              ? "Für einen Folgetermin genügen die Angaben, die sich seit dem letzten Termin ändern können. Freiwillige Felder sind markiert."
+              : "Bitte fülle die Anfrage vollständig aus. Nur so kann ich den Termin passend planen und deinen Hund sicher behandeln."}
+        </p>
       </div>
       {!web3formsKey && (
         <p className="rounded-xl bg-yellow-100 p-3 text-sm text-yellow-900">NEXT_PUBLIC_WEB3FORMS_KEY fehlt – das Formular kann noch nicht versendet werden.</p>
@@ -102,8 +138,8 @@ export function RequestForm({ requestTypes }: { requestTypes: string[] }) {
             <input name="name" required autoComplete="name" className={inputClass} />
           </label>
           <label className={labelClass}>
-            Telefon
-            <input name="phone" type="tel" required autoComplete="tel" className={inputClass} />
+            {kind === "question" ? <span>Telefon {optional}</span> : "Telefon"}
+            <input name="phone" type="tel" required={kind !== "question"} autoComplete="tel" className={inputClass} />
           </label>
           <label className={labelClass}>
             E-Mail
@@ -111,7 +147,7 @@ export function RequestForm({ requestTypes }: { requestTypes: string[] }) {
           </label>
           <label className={labelClass}>
             Worum geht es?
-            <select name="type" className={inputClass} defaultValue={requestTypes[0]}>
+            <select name="type" className={inputClass} value={type} onChange={(e) => setType(e.target.value)}>
               {requestTypes.map((t) => (
                 <option key={t}>{t}</option>
               ))}
@@ -120,108 +156,120 @@ export function RequestForm({ requestTypes }: { requestTypes: string[] }) {
         </div>
       </Section>
 
-      <Section number={2} title="Hund">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className={labelClass}>
-            Name deines Hundes
-            <input name="dog" required className={inputClass} />
-          </label>
-          <label className={labelClass}>
-            Rasse
-            <input name="breed" required placeholder="z. B. Labrador oder Mischling" className={inputClass} />
-          </label>
-          <label className={labelClass}>
-            Alter
-            <input name="age" required placeholder="z. B. 9 Jahre" className={inputClass} />
-          </label>
-          <label className={labelClass}>
-            Gewicht (ca.)
-            <input name="weight" required placeholder="z. B. 30 kg" className={inputClass} />
-          </label>
-        </div>
-        <Choice legend="Geschlecht" name="sex" options={["Rüde", "Hündin"]} onChange={setSex}>
-          <label className="flex items-center gap-2">
-            <input type="checkbox" name="neutered" className="size-4 accent-navy" />
-            kastriert / sterilisiert
-          </label>
-        </Choice>
-        {sex === "Hündin" && <Choice legend="Ist sie aktuell läufig oder trächtig?" name="female" options={["nein, nichts davon", "aktuell läufig", "trächtig"]} />}
-      </Section>
-
-      <Section number={3} title="Grund der Anfrage">
+      {kind === "question" ? (
         <label className={labelClass}>
-          Was ist das Problem?
-          <textarea
-            name="problem"
-            required
-            rows={4}
-            placeholder="z. B. lahmt hinten links, Nachsorge nach Operation, Fitness im Alter"
-            className={inputClass}
-          />
+          Deine Frage
+          <textarea name="question" required rows={6} className={inputClass} />
         </label>
-        <Choice legend="Seit wann?" name="onset" options={["plötzlich", "schleichend"]}>
-          <label className="flex min-w-48 flex-1 items-center gap-2">
-            <span className="shrink-0">seit</span>
-            <input name="since" required aria-label="Seit wann ungefähr?" placeholder="z. B. 3 Wochen" className={inputClass} />
-          </label>
-        </Choice>
-        <Choice legend="Hat dein Hund Schmerzen?" name="pain" options={["nein", "ja", "weiss nicht"]} />
-        <Choice legend="Tierärztlich abgeklärt?" name="vet" options={["nein", "ja"]} onChange={setVet}>
-          {vet === "ja" && (
-            <label className="flex min-w-48 flex-1 items-center gap-2">
-              <span className="shrink-0">Praxis</span>
-              <input name="vetPractice" required aria-label="Tierarztpraxis" placeholder="Name und Ort" className={inputClass} />
-            </label>
-          )}
-        </Choice>
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" name="vetContact" className="size-4 accent-navy" />
-          Melinda darf bei Bedarf mit meiner Tierärztin / meinem Tierarzt Rücksprache halten.
-        </label>
-      </Section>
+      ) : (
+        <>
+          <Section number={2} title="Hund">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className={labelClass}>
+                Name deines Hundes
+                <input name="dog" required className={inputClass} />
+              </label>
+              <label className={labelClass}>
+                {opt("Rasse")}
+                <input name="breed" required={first} placeholder="z. B. Labrador oder Mischling" className={inputClass} />
+              </label>
+              <label className={labelClass}>
+                {opt("Alter")}
+                <input name="age" required={first} placeholder="z. B. 9 Jahre" className={inputClass} />
+              </label>
+              <label className={labelClass}>
+                {opt("Gewicht (ca.)")}
+                <input name="weight" required={first} placeholder="z. B. 30 kg" className={inputClass} />
+              </label>
+            </div>
+            <Choice legend="Geschlecht" name="sex" options={["Rüde", "Hündin"]} onChange={setSex} required={first}>
+              <label className="flex items-center gap-2">
+                <input type="checkbox" name="neutered" className="size-4 accent-navy" />
+                kastriert / sterilisiert
+              </label>
+            </Choice>
+            {sex === "Hündin" && <Choice legend="Ist sie aktuell läufig oder trächtig?" name="female" options={["nein, nichts davon", "aktuell läufig", "trächtig"]} />}
+          </Section>
 
-      <Section number={4} title="Wichtig für eine sichere Behandlung">
-        <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-2xl border border-line">
-          {healthItems.map((item, i) => (
-            <li key={item} className="flex flex-col gap-3 px-4 py-3">
-              <fieldset className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-                <legend className="float-left text-sm font-medium">{item}</legend>
-                <span className="flex gap-5 text-sm">
-                  {["nein", "ja"].map((answer) => (
-                    <label key={answer} className="flex items-center gap-2">
-                      <input
-                        type="radio"
-                        name={`health${i}`}
-                        value={answer}
-                        required
-                        onChange={() => setHealth((h) => ({ ...h, [i]: answer }))}
-                        className="size-4 accent-navy"
-                      />
-                      {answer}
-                    </label>
-                  ))}
-                </span>
-              </fieldset>
-              {health[i] === "ja" && (
-                <label className={labelClass}>
-                  Was / seit wann?
-                  <input name={`health${i}Detail`} required className={inputClass} />
+          <Section number={3} title="Grund der Anfrage">
+            <label className={labelClass}>
+              {first ? "Was ist das Problem?" : "Was hat sich seit dem letzten Termin verändert?"}
+              <textarea
+                name="problem"
+                required
+                rows={4}
+                placeholder={first ? "z. B. lahmt hinten links, Nachsorge nach Operation, Fitness im Alter" : "z. B. läuft besser, aber nach langen Spaziergängen wieder steif"}
+                className={inputClass}
+              />
+            </label>
+            <Choice legend="Seit wann?" name="onset" options={["plötzlich", "schleichend"]} required={first}>
+              <label className="flex min-w-48 flex-1 items-center gap-2">
+                <span className="shrink-0">seit</span>
+                <input name="since" required={first} aria-label="Seit wann ungefähr?" placeholder="z. B. 3 Wochen" className={inputClass} />
+              </label>
+            </Choice>
+            <Choice legend="Hat dein Hund Schmerzen?" name="pain" options={["nein", "ja", "weiss nicht"]} />
+            <Choice legend="Tierärztlich abgeklärt?" name="vet" options={["nein", "ja"]} onChange={setVet} required={first}>
+              {vet === "ja" && (
+                <label className="flex min-w-48 flex-1 items-center gap-2">
+                  <span className="shrink-0">Praxis</span>
+                  <input name="vetPractice" required aria-label="Tierarztpraxis" placeholder="Name und Ort" className={inputClass} />
                 </label>
               )}
-            </li>
-          ))}
-        </ul>
-      </Section>
+            </Choice>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" name="vetContact" className="size-4 accent-navy" />
+              Melinda darf bei Bedarf mit meiner Tierärztin / meinem Tierarzt Rücksprache halten.
+            </label>
+          </Section>
 
-      <label className={labelClass}>
-        <span>Wann passt es dir? {optional}</span>
-        <input name="dates" placeholder="z. B. Dienstag- oder Donnerstagnachmittag" className={inputClass} />
-      </label>
+          <Section number={4} title="Wichtig für eine sichere Behandlung">
+            {!first && <p className="-mt-1 text-sm text-muted">Bitte auch beim Folgetermin aktuell ausfüllen, hier kann sich etwas geändert haben.</p>}
+            <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-2xl border border-line">
+              {healthItems.map((item, i) => (
+                <li key={item} className="flex flex-col gap-3 px-4 py-3">
+                  <fieldset className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+                    <legend className="float-left text-sm font-medium">{item}</legend>
+                    <span className="flex gap-5 text-sm">
+                      {["nein", "ja"].map((answer) => (
+                        <label key={answer} className="flex items-center gap-2">
+                          <input
+                            type="radio"
+                            name={`health${i}`}
+                            value={answer}
+                            required
+                            onChange={() => setHealth((h) => ({ ...h, [i]: answer }))}
+                            className="size-4 accent-navy"
+                          />
+                          {answer}
+                        </label>
+                      ))}
+                    </span>
+                  </fieldset>
+                  {health[i] === "ja" && (
+                    <label className={labelClass}>
+                      Was / seit wann?
+                      <input name={`health${i}Detail`} required className={inputClass} />
+                    </label>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </Section>
+
+          <label className={labelClass}>
+            <span>Wann passt es dir? {optional}</span>
+            <input name="dates" placeholder="z. B. Dienstag- oder Donnerstagnachmittag" className={inputClass} />
+          </label>
+        </>
+      )}
 
       <input type="checkbox" name="botcheck" className="hidden" tabIndex={-1} autoComplete="off" />
-      <p className="rounded-2xl bg-sage-light p-4 text-sm text-ink">
-        <strong>Bitte beachten:</strong> {notice}
-      </p>
+      {kind !== "question" && (
+        <p className="rounded-2xl bg-sage-light p-4 text-sm text-ink">
+          <strong>Bitte beachten:</strong> {notice}
+        </p>
+      )}
       <p className="text-sm text-muted">
         Deine Angaben verwende ich nur für deine Anfrage und die Behandlung deines Hundes, siehe{" "}
         <Link href="/datenschutz" className="text-navy underline decoration-navy/30 underline-offset-2 hover:decoration-navy">
@@ -262,9 +310,11 @@ function Choice({
   name,
   options,
   onChange,
+  required = true,
   children,
 }: {
   legend: string;
+  required?: boolean;
   name: string;
   options: string[];
   onChange?: (value: string) => void;
@@ -272,11 +322,13 @@ function Choice({
 }) {
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="mb-2 text-sm font-medium">{legend}</legend>
+      <legend className="mb-2 text-sm font-medium">
+        {legend} {!required && optional}
+      </legend>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
         {options.map((option) => (
           <label key={option} className="flex items-center gap-2">
-            <input type="radio" name={name} value={option} required onChange={() => onChange?.(option)} className="size-4 accent-navy" />
+            <input type="radio" name={name} value={option} required={required} onChange={() => onChange?.(option)} className="size-4 accent-navy" />
             {option}
           </label>
         ))}

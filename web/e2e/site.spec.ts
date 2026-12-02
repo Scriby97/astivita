@@ -124,6 +124,52 @@ test("Terminanfrage mit Fragebogen geht vollständig an Melinda", async ({ page 
   });
 });
 
+test("Folgetermin: nur Angaben, die sich ändern können, sind Pflicht", async ({ page }) => {
+  const forms = await mockServices(page);
+  await page.goto("/kontakt");
+  await page.getByLabel("Worum geht es?").selectOption("Folgetermin");
+  await page.getByLabel("Dein Name").fill("Test Halterin");
+  await page.getByLabel("Telefon").fill("079 123 45 67");
+  await page.getByLabel("E-Mail").fill("halterin@example.ch");
+  await page.getByLabel("Name deines Hundes").fill("Bello");
+  await page.getByLabel("Was hat sich seit dem letzten Termin verändert?").fill("Läuft besser.");
+  await page.getByRole("group", { name: /Schmerzen/ }).getByLabel("nein").check();
+  // Sicherheitsfragen bleiben Pflicht: ohne sie wird nichts gesendet
+  await page.getByRole("button", { name: "Anfrage senden" }).click();
+  expect(forms).toHaveLength(0);
+  const items = page.getByRole("list").filter({ hasText: "Krampfanfälle" }).getByRole("group");
+  for (let i = 0; i < (await items.count()); i++) await items.nth(i).getByLabel("nein", { exact: true }).check();
+  await page.getByRole("button", { name: "Anfrage senden" }).click();
+  await expect(page.getByRole("heading", { name: "Danke für deine Anfrage!" })).toBeVisible();
+  expect(forms[0]).toMatchObject({
+    subject: "Terminanfrage: Bello (Folgetermin) von Test Halterin",
+    Rasse: "–",
+    Geschlecht: "–",
+    "Veränderung seit dem letzten Termin": "Läuft besser.",
+    "Seit wann": "–",
+    Schmerzen: "nein",
+    "Tierärztlich abgeklärt": "–",
+    "Wichtig für die Behandlung": "überall «nein»",
+  });
+});
+
+test("Allgemeine Frage: ohne Fragebogen", async ({ page }) => {
+  const forms = await mockServices(page);
+  await page.goto("/kontakt");
+  await page.getByLabel("Worum geht es?").selectOption("Allgemeine Frage");
+  await expect(page.getByText("Wichtig für eine sichere Behandlung")).toHaveCount(0);
+  await page.getByLabel("Dein Name").fill("Test Halterin");
+  await page.getByLabel("E-Mail").fill("halterin@example.ch");
+  await page.getByLabel("Deine Frage").fill("Machst du auch Hausbesuche?");
+  await page.getByRole("button", { name: "Anfrage senden" }).click();
+  await expect(page.getByRole("heading", { name: "Danke für deine Anfrage!" })).toBeVisible();
+  expect(forms[0]).toMatchObject({
+    subject: "Allgemeine Frage von Test Halterin",
+    Telefon: "–",
+    Frage: "Machst du auch Hausbesuche?",
+  });
+});
+
 test("Fehler beim Senden: Hinweis, Eingaben bleiben stehen", async ({ page }) => {
   await mockServices(page, { formsFail: true });
   await page.goto("/kontakt");

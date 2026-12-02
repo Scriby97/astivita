@@ -15,5 +15,5 @@ export const e2eSettings: SiteSettings = {
     { _key: "a", name: "Testmassage", text: "Lockert die Muskeln.", image: { ...testImage, alt: "Massage" } },
     { _key: "b", name: "Testtraining", text: "Mehr Kraft und Koordination." },
   ],
-  requestTypes: ["Erster Termin", "Folgetermin"],
+  requestTypes: ["Erster Termin", "Folgetermin", "Allgemeine Frage"],
 };
