@@ -106,7 +106,6 @@ export function CtaBand({ settings }: { settings: SiteSettings }) {
         <Link href={requestHref} className="btn-light">
           Termin anfragen
         </Link>
-        {settings.disclaimer && <p className="max-w-2xl text-sm text-white/75">{settings.disclaimer}</p>}
       </div>
     </section>
   );

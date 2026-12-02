@@ -17,4 +17,11 @@ export const e2eSettings: SiteSettings = {
     { _key: "b", name: "Testtraining", text: "Mehr Kraft und Koordination." },
   ],
   requestTypes: ["Erster Termin", "Folgetermin", "Allgemeine Frage"],
+  prices: [
+    { _key: "p1", name: "Testbehandlung", duration: "ca. 90 Minuten", price: "CHF 80.–", text: "Kennenlernen und erste Behandlung." },
+    { _key: "p2", name: "Folgetest", duration: "45 Minuten", price: "CHF 50.–" },
+  ],
+  paymentText: "bar oder mit TWINT",
+  noticeTitle: "Testhinweis",
+  noticeText: "Preise während der Ausbildung.",
 };

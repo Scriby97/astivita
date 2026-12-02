@@ -51,7 +51,8 @@ test("Startseite zeigt Texte, Methoden und Bilder aus dem Studio", async ({ page
   await expect(page.getByText("Bei orthopädischen und neurologischen Beschwerden")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Testmassage" })).toBeVisible();
   await expect(page.getByRole("img", { name: "Hund bei der Massage" })).toBeVisible();
-  await expect(page.getByText("ersetzt keine tierärztliche Diagnose").first()).toBeVisible();
+  // Hinweis zur tierärztlichen Betreuung nur auf der Kontaktseite
+  await expect(page.getByText("ersetzt keine tierärztliche Diagnose")).toHaveCount(0);
   // «Über mich»: auf der Startseite nur der Kurztext, der ganze Text auf der eigenen Seite
   await expect(page.getByText("Kurz über mich für die Startseite.")).toBeVisible();
   await expect(page.getByText(/Eine fundierte veterinärmedizinische Ausbildung/)).toHaveCount(0);
@@ -93,6 +94,17 @@ async function fillRequest(page: Page, { female = false, healthYes = -1 } = {}) 
     await items.nth(i).getByLabel(i === healthYes ? "ja" : "nein", { exact: true }).check();
   }
 }
+
+test("Kontaktseite: Preise, Bezahlung, Hinweis und tierärztlicher Hinweis aus dem Studio", async ({ page }) => {
+  await mockServices(page);
+  await page.goto("/kontakt");
+  const card = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Testbehandlung" }) });
+  await expect(card.getByText("CHF 80.–")).toBeVisible();
+  await expect(card.getByText("ca. 90 Minuten")).toBeVisible();
+  await expect(page.getByText("bar oder mit TWINT")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Testhinweis" })).toBeVisible();
+  await expect(page.getByText("ersetzt keine tierärztliche Diagnose")).toHaveCount(1);
+});
 
 test("Terminanfrage mit Fragebogen geht vollständig an Melinda", async ({ page }) => {
   const forms = await mockServices(page);

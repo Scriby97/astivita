@@ -17,6 +17,8 @@ export type SanityImage = SanityImageSource & { alt?: string | null };
 /** Text aus dem Studio-Editor (Blöcke) – oder reiner Text (Platzhalter): «## » Zwischentitel, «- » Aufzählung */
 export type RichTextValue = string | { _type: string; _key?: string; [key: string]: unknown }[];
 
+export type Price = { _key: string; name: string; duration?: string | null; price?: string | null; text?: string | null };
+
 export type Method = { _key: string; name: string; text?: string | null; image?: SanityImage | null };
 
 // Alle Inhalte stehen in einem Dokument «Website» mit einem Reiter pro Seite (studio/schemaTypes/siteSettings.ts)
@@ -60,6 +62,11 @@ export type SiteSettings = {
   requestTypes?: string[] | null;
   privacyText?: RichTextValue | null;
 
+  pricesTitle?: string | null;
+  prices?: Price[] | null;
+  paymentText?: string | null;
+  noticeTitle?: string | null;
+  noticeText?: string | null;
   maintenance?: boolean | null;
   maintenanceText?: string | null;
   previewPassword?: string | null;

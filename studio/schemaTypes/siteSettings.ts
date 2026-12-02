@@ -93,13 +93,6 @@ export const siteSettings = defineType({
       rows: 2,
       group: 'ueberMich',
     }),
-    defineField({
-      name: 'disclaimer',
-      title: 'Hinweis zur tierärztlichen Betreuung',
-      type: 'text',
-      rows: 2,
-      group: 'ueberMich',
-    }),
 
     // Kontakt & Rechtliches
     defineField({name: 'siteName', title: 'Name der Praxis', type: 'string', group: 'kontakt'}),
@@ -118,7 +111,63 @@ export const siteSettings = defineType({
     defineField({name: 'instagram', title: 'Instagram-Link (freiwillig)', type: 'url', group: 'kontakt'}),
     defineField({name: 'facebook', title: 'Facebook-Link (freiwillig)', type: 'url', group: 'kontakt'}),
     defineField({name: 'contactTitle', title: 'Titel der Kontaktseite', type: 'string', group: 'kontakt'}),
-    defineField({name: 'contactText', title: 'Text der Kontaktseite', type: 'text', rows: 3, group: 'kontakt'}),
+    defineField({
+      name: 'contactText',
+      title: 'Einleitung der Kontaktseite',
+      description: 'Ein bis zwei Sätze unter dem Titel. Preise und Hinweise haben eigene Felder weiter unten.',
+      type: 'text',
+      rows: 3,
+      group: 'kontakt',
+    }),
+    defineField({
+      name: 'pricesTitle',
+      title: 'Titel über den Preisen',
+      description: 'Zum Beispiel «Ablauf, Dauer und Preise».',
+      type: 'string',
+      group: 'kontakt',
+    }),
+    defineField({
+      name: 'prices',
+      title: 'Behandlungen und Preise',
+      description: 'Jede Behandlung erscheint als eigene Karte. Reihenfolge per Ziehen ändern.',
+      type: 'array',
+      group: 'kontakt',
+      of: [
+        defineArrayMember({
+          type: 'object',
+          fields: [
+            defineField({name: 'name', title: 'Name', description: 'z. B. Erstbehandlung', type: 'string', validation: (r) => r.required()}),
+            defineField({name: 'duration', title: 'Dauer', description: 'z. B. ca. 90 Minuten', type: 'string'}),
+            defineField({name: 'price', title: 'Preis', description: 'z. B. CHF 80.–', type: 'string'}),
+            defineField({name: 'text', title: 'Beschreibung (freiwillig)', type: 'text', rows: 3}),
+          ],
+          preview: {select: {title: 'name', subtitle: 'price'}},
+        }),
+      ],
+    }),
+    defineField({
+      name: 'paymentText',
+      title: 'Bezahlung',
+      description: 'Erscheint unter den Preisen, z. B. «bar oder mit TWINT».',
+      type: 'string',
+      group: 'kontakt',
+    }),
+    defineField({
+      name: 'noticeTitle',
+      title: 'Hinweis: Titel (freiwillig)',
+      description: 'Zum Beispiel «Behandlungen während meiner Ausbildung». Titel und Text leeren, dann verschwindet der Hinweis.',
+      type: 'string',
+      group: 'kontakt',
+    }),
+    defineField({name: 'noticeText', title: 'Hinweis: Text (freiwillig)', type: 'text', rows: 5, group: 'kontakt'}),
+    defineField({
+      name: 'disclaimer',
+      title: 'Hinweis zur tierärztlichen Betreuung',
+      description: 'Erscheint nur auf der Kontaktseite.',
+      type: 'text',
+      rows: 2,
+      group: 'kontakt',
+    }),
     defineField({
       name: 'requestTypes',
       title: 'Auswahl «Worum geht es?» im Formular',

@@ -28,12 +28,6 @@ export default async function AboutPage() {
           <p className="eyebrow">Über mich{settings.ownerName ? ` · ${settings.ownerName}` : ""}</p>
           <h1 className="font-display text-5xl font-semibold leading-[1.05] text-navy sm:text-6xl">{settings.aboutTitle ?? "Über mich"}</h1>
           <RichText value={settings.aboutText} className="text-lg leading-relaxed text-muted" />
-          {settings.disclaimer && (
-            <p className="rounded-2xl border border-line bg-white p-5 text-muted">
-              <strong className="font-semibold text-ink">Wichtig: </strong>
-              {settings.disclaimer}
-            </p>
-          )}
         </div>
       </section>
       <CtaBand settings={settings} />
