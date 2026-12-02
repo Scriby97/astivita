@@ -20,10 +20,11 @@ export function Indications({ settings, headingLevel = 2 }: { settings: SiteSett
     <section className="mx-auto max-w-6xl px-4 sm:px-6">
       <div className="rounded-[2rem] bg-sage-light px-6 py-12 sm:px-12 sm:py-16">
         <Heading className="reveal font-display text-4xl font-semibold text-navy sm:text-5xl">{settings.indicationsTitle}</Heading>
-        {settings.indicationsIntro && <p className="reveal mt-4 max-w-2xl text-lg text-muted">{settings.indicationsIntro}</p>}
-        <ul className="mt-8 grid gap-x-10 gap-y-4 md:grid-cols-2">
+        {settings.indicationsIntro && <p className="reveal mt-4 text-lg text-muted">{settings.indicationsIntro}</p>}
+        {/* Spalten statt Raster: ein zweizeiliger Punkt rechts schiebt den nächsten links nicht nach unten */}
+        <ul className="mt-8 gap-x-10 md:columns-2">
           {settings.indications.map((item) => (
-            <li key={item} className="tick-item flex gap-3 text-lg">
+            <li key={item} className="tick-item mb-4 flex break-inside-avoid gap-3 text-lg">
               <Check />
               <span>{item}</span>
             </li>
