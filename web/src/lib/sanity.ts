@@ -48,6 +48,8 @@ export type SiteSettings = {
   offerText?: RichTextValue | null;
 
   aboutTitle?: string | null;
+  /** Kurztext für die Startseite; leer = erster Absatz von aboutText */
+  aboutTeaser?: string | null;
   aboutText?: RichTextValue | null;
   aboutImage?: SanityImage | null;
   goal?: string | null;

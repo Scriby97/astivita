@@ -52,6 +52,11 @@ test("Startseite zeigt Texte, Methoden und Bilder aus dem Studio", async ({ page
   await expect(page.getByRole("heading", { name: "Testmassage" })).toBeVisible();
   await expect(page.getByRole("img", { name: "Hund bei der Massage" })).toBeVisible();
   await expect(page.getByText("ersetzt keine tierärztliche Diagnose").first()).toBeVisible();
+  // «Über mich»: auf der Startseite nur der Kurztext, der ganze Text auf der eigenen Seite
+  await expect(page.getByText("Kurz über mich für die Startseite.")).toBeVisible();
+  await expect(page.getByText(/Eine fundierte veterinärmedizinische Ausbildung/)).toHaveCount(0);
+  await page.getByRole("link", { name: "Mehr über mich" }).click();
+  await expect(page.getByText(/Eine fundierte veterinärmedizinische Ausbildung/)).toBeVisible();
 });
 
 test("Knopf «Termin anfragen» führt zum Formular", async ({ page }) => {

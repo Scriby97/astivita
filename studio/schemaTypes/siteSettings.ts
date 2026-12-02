@@ -73,6 +73,16 @@ export const siteSettings = defineType({
 
     // Über mich
     defineField({name: 'aboutTitle', title: 'Titel', type: 'string', group: 'ueberMich'}),
+    defineField({
+      name: 'aboutTeaser',
+      title: 'Kurztext für die Startseite',
+      description:
+        'Erscheint auf der Startseite unter dem Titel, darunter der Knopf «Mehr über mich». Leer lassen: Dann erscheint der erste Absatz des Textes.',
+      type: 'text',
+      rows: 4,
+      group: 'ueberMich',
+      validation: (r) => r.max(500).warning('Auf der Startseite wirkt ein kurzer Text von 2 bis 4 Sätzen am besten.'),
+    }),
     defineField({name: 'aboutText', title: 'Text', type: 'richText', group: 'ueberMich'}),
     image('aboutImage', 'Foto', 'Am besten Melinda mit einem Hund, im Hochformat.', 'ueberMich'),
     defineField({

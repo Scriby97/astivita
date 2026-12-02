@@ -11,6 +11,7 @@ export const e2eSettings: SiteSettings = {
   phone: "079 000 00 00",
   heroImage: { ...testImage, alt: "Hund bei der Massage" },
   aboutImage: { ...testImage, alt: "Melinda mit Hund" },
+  aboutTeaser: "Kurz über mich für die Startseite.",
   methods: [
     { _key: "a", name: "Testmassage", text: "Lockert die Muskeln.", image: { ...testImage, alt: "Massage" } },
     { _key: "b", name: "Testtraining", text: "Mehr Kraft und Koordination." },

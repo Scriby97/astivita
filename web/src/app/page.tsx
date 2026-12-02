@@ -3,7 +3,7 @@ import { Photo } from "@/components/Photo";
 import { RichText } from "@/components/RichText";
 import { CtaBand, Indications, Methods } from "@/components/Sections";
 import { requestHref } from "@/lib/nav";
-import { filled, getSettings } from "@/lib/sanity";
+import { filled, getSettings, type RichTextValue } from "@/lib/sanity";
 
 export default async function HomePage() {
   const settings = await getSettings();
@@ -69,7 +69,11 @@ export default async function HomePage() {
           <div className="reveal flex flex-col gap-5">
             <p className="eyebrow">Über mich</p>
             <h2 className="font-display text-4xl font-semibold text-navy sm:text-5xl">{settings.aboutTitle}</h2>
-            <RichText value={settings.aboutText} className="text-lg text-muted" />
+            {settings.aboutTeaser ? (
+              <p className="whitespace-pre-line text-lg text-muted">{settings.aboutTeaser}</p>
+            ) : (
+              <RichText value={firstParagraph(settings.aboutText)} className="text-lg text-muted" />
+            )}
             <Link href="/ueber-mich" className="btn-outline self-start">
               Mehr über mich
             </Link>
@@ -80,4 +84,11 @@ export default async function HomePage() {
       <CtaBand settings={settings} />
     </>
   );
+}
+
+/** Erster Absatz des «Über mich»-Textes, falls im Studio kein Kurztext für die Startseite steht */
+function firstParagraph(value?: RichTextValue | null): RichTextValue | null {
+  if (!value) return null;
+  if (typeof value === "string") return value.split(/\n\s*\n/)[0];
+  return value.slice(0, 1);
 }
