@@ -184,6 +184,11 @@ test("Impressum und Datenschutz mit Kontaktangaben aus dem Studio", async ({ pag
   await page.goto("/impressum");
   await expect(page.getByText("Inhaberin: Test Therapeutin")).toBeVisible();
   await expect(page.getByRole("main").getByText("5607 Uezwil")).toBeVisible();
+  // Postadresse nur im Impressum, im Footer nur die Praxis
+  await expect(page.getByRole("main").getByText(/Postadresse: Postweg 2/)).toBeVisible();
+  const footer = page.getByRole("contentinfo");
+  await expect(footer.getByText(/Praxis: Teststrasse 1/)).toBeVisible();
+  await expect(footer.getByText(/Postweg/)).toHaveCount(0);
   await page.goto("/datenschutz");
   await expect(page.getByRole("heading", { name: "Terminanfrage und Kontakt" })).toBeVisible();
 });

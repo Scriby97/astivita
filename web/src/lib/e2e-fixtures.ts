@@ -7,7 +7,7 @@ const testImage = { _type: "image", asset: { _type: "reference", _ref: "image-ab
 export const e2eSettings: SiteSettings = {
   ...placeholderSettings,
   ownerName: "Test Therapeutin",
-  address: "Teststrasse 1\n5607 Uezwil",
+  address: "Praxis: Teststrasse 1\nPostadresse: Postweg 2\n5607 Uezwil",
   phone: "079 000 00 00",
   heroImage: { ...testImage, alt: "Hund bei der Massage" },
   aboutImage: { ...testImage, alt: "Melinda mit Hund" },
