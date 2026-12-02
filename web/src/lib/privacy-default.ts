@@ -21,9 +21,10 @@ Diese Website setzt keine Cookies, verwendet keine Werbedienste und keine Besuch
 
 ## Terminanfrage und Kontakt
 Wenn du mir über das Formular eine Anfrage schickst, bearbeite ich die Angaben, die du eingibst:
-- Name, E-Mail-Adresse und Telefonnummer (freiwillig)
-- Angaben zu deinem Hund (Name, Rasse, Alter) und dein Anliegen
-- deine Wunschtermine und deine Nachricht
+- Name, Telefonnummer und E-Mail-Adresse
+- Angaben zu deinem Hund (Name, Rasse, Alter, Gewicht, Geschlecht) und der Grund deiner Anfrage
+- Angaben zur Gesundheit deines Hundes, die für eine sichere Behandlung wichtig sind (zum Beispiel Operationen, Erkrankungen, Medikamente), und ob er tierärztlich abgeklärt ist, mit dem Namen der Praxis
+- deine Wunschtermine
 
 Das Formular wird über den Dienst Web3Forms (Web3Creative, Indien) per E-Mail an mich weitergeleitet. Die Server von Web3Forms stehen in den USA. Web3Forms speichert die Anfragen nach eigenen Angaben nicht, bewahrt aber Server-Protokolle mit Personendaten rund zwei Monate auf. Die USA haben aus Sicht der Schweiz nicht in jedem Fall einen angemessenen Datenschutz; die Übermittlung ist zulässig, weil sie für die Vereinbarung eines Termins mit dir nötig ist (Art. 17 Abs. 1 lit. b DSG).
 

@@ -62,38 +62,75 @@ test("Knopf «Termin anfragen» führt zum Formular", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Anfrage", exact: true })).toBeVisible();
 });
 
-test("Terminanfrage geht mit Hund und Anliegen an Melinda", async ({ page }) => {
+/** Füllt den ganzen Fragebogen aus (wahlweise Hündin, eine Gesundheitsfrage mit «ja») */
+async function fillRequest(page: Page, { female = false, healthYes = -1 } = {}) {
+  await page.getByLabel("Dein Name").fill("Test Halterin");
+  await page.getByLabel("Telefon").fill("079 123 45 67");
+  await page.getByLabel("E-Mail").fill("halterin@example.ch");
+  await page.getByLabel("Worum geht es?").selectOption("Erster Termin");
+  await page.getByLabel("Name deines Hundes").fill("Bello");
+  await page.getByLabel("Rasse").fill("Labrador");
+  await page.getByLabel("Alter").fill("9 Jahre");
+  await page.getByLabel("Gewicht (ca.)").fill("32 kg");
+  const sex = page.getByRole("group", { name: "Geschlecht" });
+  await sex.getByLabel(female ? "Hündin" : "Rüde").check();
+  await sex.getByLabel("kastriert / sterilisiert").check();
+  if (female) await page.getByRole("group", { name: /läufig oder trächtig/ }).getByLabel("nein, nichts davon").check();
+  await page.getByLabel("Was ist das Problem?").fill("Lahmt hinten rechts.");
+  await page.getByRole("group", { name: "Seit wann?" }).getByLabel("schleichend").check();
+  await page.getByLabel("Seit wann ungefähr?").fill("3 Wochen");
+  await page.getByRole("group", { name: "Hat dein Hund Schmerzen?" }).getByLabel("weiss nicht").check();
+  await page.getByRole("group", { name: "Tierärztlich abgeklärt?" }).getByLabel("ja").check();
+  await page.getByLabel("Tierarztpraxis").fill("Tierarztpraxis Muster, Wohlen");
+  await page.getByLabel(/Rücksprache halten/).check();
+  const items = page.getByRole("list").filter({ hasText: "Krampfanfälle" }).getByRole("group");
+  for (let i = 0; i < (await items.count()); i++) {
+    await items.nth(i).getByLabel(i === healthYes ? "ja" : "nein", { exact: true }).check();
+  }
+}
+
+test("Terminanfrage mit Fragebogen geht vollständig an Melinda", async ({ page }) => {
   const forms = await mockServices(page);
   await page.goto("/kontakt");
-  await page.getByLabel("Dein Name").fill("Test Halterin");
-  await page.getByLabel("E-Mail").fill("halterin@example.ch");
-  await page.getByLabel("Worum geht es?").selectOption("Folgetermin");
-  await page.getByLabel("Name deines Hundes").fill("Bello");
-  await page.getByLabel(/Rasse und Alter/).fill("Labrador, 9 Jahre");
-  await page.getByLabel("Was beschäftigt deinen Hund?").fill("Lahmt hinten rechts.");
+  // Pflichtfelder: leer absenden geht nicht
+  await page.getByRole("button", { name: "Anfrage senden" }).click();
+  expect(forms).toHaveLength(0);
+
+  await fillRequest(page, { female: true, healthYes: 6 });
+  await page.getByLabel("Was / seit wann?").fill("Schmerzmittel seit 1 Woche");
   await page.getByLabel(/Wann passt es dir/).fill("Dienstagnachmittag");
   await page.getByRole("button", { name: "Anfrage senden" }).click();
   await expect(page.getByRole("heading", { name: "Danke für deine Anfrage!" })).toBeVisible();
+  await expect(page.getByText(/2 Stunden vor der Therapie nicht mehr füttern/)).toBeVisible();
   expect(forms[0]).toMatchObject({
-    subject: "Terminanfrage: Bello (Folgetermin) von Test Halterin",
+    subject: "Terminanfrage: Bello (Erster Termin) von Test Halterin",
     email: "halterin@example.ch",
+    Telefon: "079 123 45 67",
     Hund: "Bello",
-    "Rasse und Alter": "Labrador, 9 Jahre",
+    Rasse: "Labrador",
+    Alter: "9 Jahre",
+    "Gewicht (ca.)": "32 kg",
+    Geschlecht: "Hündin, kastriert / sterilisiert",
+    "Läufig / trächtig": "nein, nichts davon",
+    Problem: "Lahmt hinten rechts.",
+    "Seit wann": "schleichend, seit 3 Wochen",
+    Schmerzen: "weiss nicht",
+    "Tierärztlich abgeklärt": "ja – Praxis: Tierarztpraxis Muster, Wohlen",
+    "Rücksprache mit Tierarzt erlaubt": "ja",
+    "Wichtig für die Behandlung": "Bitte beachten: Medikamente (auch Schmerzmittel)",
+    "Medikamente (auch Schmerzmittel)": "ja – Schmerzmittel seit 1 Woche",
+    Krampfanfälle: "nein",
     Wunschtermine: "Dienstagnachmittag",
-    Nachricht: "Lahmt hinten rechts.",
   });
 });
 
 test("Fehler beim Senden: Hinweis, Eingaben bleiben stehen", async ({ page }) => {
   await mockServices(page, { formsFail: true });
   await page.goto("/kontakt");
-  await page.getByLabel("Dein Name").fill("Test");
-  await page.getByLabel("E-Mail").fill("test@example.ch");
-  await page.getByLabel("Name deines Hundes").fill("Luna");
-  await page.getByLabel("Was beschäftigt deinen Hund?").fill("Verspannt.");
+  await fillRequest(page);
   await page.getByRole("button", { name: "Anfrage senden" }).click();
   await expect(page.getByText("Die Anfrage konnte nicht gesendet werden.")).toBeVisible();
-  await expect(page.getByLabel("Name deines Hundes")).toHaveValue("Luna");
+  await expect(page.getByLabel("Name deines Hundes")).toHaveValue("Bello");
 });
 
 test("Impressum und Datenschutz mit Kontaktangaben aus dem Studio", async ({ page }) => {
