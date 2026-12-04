@@ -61,12 +61,15 @@ export function Methods({ methods }: { methods: Method[] }) {
 export function MethodsAccordion({ methods }: { methods: Method[] }) {
   return (
     <ul className="reveal-row flex flex-col gap-3">
-      {methods.map((m, i) => (
+      {methods.map((m) => (
         <li key={m._key} id={methodAnchor(m.name)} className="reveal scroll-mt-28">
           <details className="method-item group overflow-hidden rounded-3xl border border-line bg-white open:border-sage/40 open:shadow-[0_12px_30px_-18px_rgb(9_45_92/0.35)]">
             <summary className="flex cursor-pointer list-none items-center gap-4 px-5 py-4 sm:px-7 sm:py-5 [&::-webkit-details-marker]:hidden">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-sage-light font-semibold text-sage" aria-hidden>
-                {i + 1}
+              {/* Häkchen wie bei «Wann ist Hundetherapie sinnvoll?» */}
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-sage-light text-sage" aria-hidden>
+                <svg viewBox="0 0 20 20" className="size-5">
+                  <path d="M6 10.5l2.5 2.5L14 7.5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
               </span>
               <h3 className="flex-1 font-display text-2xl font-semibold text-navy sm:text-3xl">{m.name}</h3>
               <svg viewBox="0 0 24 24" className="size-6 shrink-0 text-navy transition-transform duration-300 group-open:rotate-180" aria-hidden>
