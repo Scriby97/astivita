@@ -228,7 +228,8 @@ export function RequestForm({ requestTypes }: { requestTypes: string[] }) {
             <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-2xl border border-line">
               {healthItems.map((item, i) => (
                 <li key={item} className="flex flex-col gap-3 px-4 py-3">
-                  <fieldset className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+                  {/* Handy: Frage immer über den Antworten (gleich bei kurzen und langen Fragen), ab Tablet in einer Zeile */}
+                  <fieldset className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
                     <legend className="float-left text-sm font-medium">{item}</legend>
                     <span className="flex gap-5 text-sm">
                       {["nein", "ja"].map((answer) => (
