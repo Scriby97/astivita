@@ -24,10 +24,20 @@ export const siteSettings = defineType({
     defineField({
       name: 'heroText',
       title: 'Text unter dem Titel',
-      description: 'Erscheint auch bei Google unter dem Seitentitel – am besten ein bis zwei Sätze.',
+      description: 'Freiwillig. Erscheint unter dem grossen Titel auf der Startseite.',
       type: 'text',
       rows: 2,
       group: 'start',
+    }),
+    defineField({
+      name: 'seoDescription',
+      title: 'Beschreibung für Google',
+      description:
+        'Erscheint bei Google unter dem Titel der Startseite (nicht auf der Website selbst). Ein bis zwei Sätze mit den wichtigsten Begriffen, z. B. Hundetherapie, Uezwil, Aargau, Methoden. Leer: der Text unter dem Titel.',
+      type: 'text',
+      rows: 3,
+      group: 'start',
+      validation: (r) => r.max(160).warning('Google zeigt meist nur etwa 155 Zeichen an.'),
     }),
     image('heroImage', 'Bild oben', 'Hochformat wirkt am besten. Mit «Bildausschnitt» festlegen, was wichtig ist.', 'start'),
     defineField({name: 'introText', title: 'Einleitung', type: 'richText', group: 'start'}),

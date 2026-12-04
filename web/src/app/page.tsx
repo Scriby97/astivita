@@ -4,17 +4,20 @@ import { RichText } from "@/components/RichText";
 import { CtaBand, Indications, Methods } from "@/components/Sections";
 import { requestHref } from "@/lib/nav";
 import { filled, getSettings, type RichTextValue } from "@/lib/sanity";
+import { businessJsonLd, jsonLdScript } from "@/lib/structured-data";
 
 export default async function HomePage() {
   const settings = await getSettings();
 
   return (
     <>
+      {/* Praxisangaben für Google (unsichtbar) */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(businessJsonLd(settings)) }} />
       <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-16 pt-10 sm:px-6 sm:pt-14 md:grid-cols-[1.15fr_1fr] lg:gap-16">
         <div className="hero-in flex flex-col gap-6">
           {settings.heroEyebrow && <p className="eyebrow">{settings.heroEyebrow}</p>}
           <h1 className="font-display text-5xl font-semibold leading-[1.02] text-navy sm:text-6xl lg:text-7xl">{settings.heroTitle}</h1>
-          {settings.heroText && <p className="max-w-xl text-lg text-muted sm:text-xl">{settings.heroText}</p>}
+          {settings.heroText?.trim() && <p className="max-w-xl text-lg text-muted sm:text-xl">{settings.heroText}</p>}
           <div className="flex flex-wrap gap-3">
             <Link href={requestHref} className="btn-primary">
               Termin anfragen

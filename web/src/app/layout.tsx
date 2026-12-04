@@ -5,6 +5,7 @@ import { Header } from "@/components/Header";
 import { MaintenanceGate } from "@/components/MaintenanceGate";
 import { getSettings, imageUrl } from "@/lib/sanity";
 import { siteUrl } from "@/lib/nav";
+import { siteDescription } from "@/lib/structured-data";
 import "./globals.css";
 
 // next/font speichert die Schriften beim Build auf der Website selbst – keine Verbindung zu Google beim Besuch
@@ -20,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const shareAlt = `${siteName} Hundetherapie – mehr Bewegungsfreude & Lebensqualität`;
   return {
     title: { default: `${siteName} Hundetherapie – Physiotherapie für Hunde in Uezwil AG`, template: `%s | ${siteName} Hundetherapie` },
-    description: settings.heroText ?? undefined,
+    description: siteDescription(settings),
     metadataBase: new URL(siteUrl),
     alternates: { canonical: "./" },
     openGraph: { images: [{ url: shareImage, width: 1200, height: 630, alt: shareAlt }], locale: "de_CH", siteName, type: "website" },

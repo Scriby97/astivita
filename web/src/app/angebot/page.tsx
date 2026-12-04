@@ -3,12 +3,16 @@ import { RichText } from "@/components/RichText";
 import { OpenFromHash } from "@/components/OpenFromHash";
 import { CtaBand, Indications, MethodsAccordion, PageHeader } from "@/components/Sections";
 import { filled, getSettings } from "@/lib/sanity";
+import { offerDescription } from "@/lib/structured-data";
 
-export const metadata: Metadata = {
-  title: "Angebot",
-  description: "Massage, Triggerpunkttherapie, Lymphdrainage, Faszientechnik, Dorn-Breuss, Trainingstherapie und Hydrotherapie für Hunde in Uezwil AG.",
-  alternates: { canonical: "/angebot" },
-};
+// Beschreibung für Google aus den Methoden im Studio, damit sie nie veraltet
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    title: "Angebot",
+    description: offerDescription(await getSettings()),
+    alternates: { canonical: "/angebot" },
+  };
+}
 
 export default async function OfferPage() {
   const settings = await getSettings();

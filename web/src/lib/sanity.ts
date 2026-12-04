@@ -25,6 +25,8 @@ export type Method = { _key: string; name: string; text?: string | null; image?:
 export type SiteSettings = {
   siteName?: string | null;
   tagline?: string | null;
+  /** Beschreibung für Google (Startseite); leer = heroText */
+  seoDescription?: string | null;
   ownerName?: string | null;
   company?: string | null;
   address?: string | null;

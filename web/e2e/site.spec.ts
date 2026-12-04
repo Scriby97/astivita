@@ -44,6 +44,22 @@ test("Menü führt zu allen Seiten", async ({ page, isMobile }) => {
   }
 });
 
+test("SEO: Beschreibungen und Praxisangaben für Google", async ({ page }) => {
+  await mockServices(page);
+  await page.goto("/");
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /\S{10,}/);
+  const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+  expect(data).toMatchObject({
+    "@type": "LocalBusiness",
+    name: "Astivita Hundetherapie",
+    telephone: "079 000 00 00",
+    address: { streetAddress: "Teststrasse 1", postalCode: "5607", addressLocality: "Uezwil", addressCountry: "CH" },
+  });
+  expect(data.hasOfferCatalog.itemListElement).toHaveLength(2);
+  await page.goto("/angebot");
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", "Hundetherapie in Uezwil AG: Testmassage und Testtraining.");
+});
+
 test("Startseite zeigt Texte, Methoden und Bilder aus dem Studio", async ({ page }) => {
   await mockServices(page);
   await page.goto("/");
