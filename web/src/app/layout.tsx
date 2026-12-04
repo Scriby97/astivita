@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const shareImage = imageUrl(settings.shareImage, { width: 1200, height: 630 }) ?? "/og.png";
   const shareAlt = `${siteName} Hundetherapie – mehr Bewegungsfreude & Lebensqualität`;
   return {
-    title: { default: `${siteName} Hundetherapie – Physiotherapie für Hunde in Uezwil AG`, template: `%s | ${siteName} Hundetherapie` },
+    title: { default: `${siteName} Hundetherapie – Therapie für Hunde in Uezwil AG`, template: `%s | ${siteName} Hundetherapie` },
     description: siteDescription(settings),
     metadataBase: new URL(siteUrl),
     alternates: { canonical: "./" },
