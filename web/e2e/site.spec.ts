@@ -157,33 +157,28 @@ test("Terminanfrage mit Fragebogen geht vollständig an Melinda", async ({ page 
   });
 });
 
-test("Folgetermin: nur Angaben, die sich ändern können, sind Pflicht", async ({ page }) => {
+test("Folgetermin: Kontakt und Name des Hundes genügen, kein Fragebogen", async ({ page }) => {
   const forms = await mockServices(page);
   await page.goto("/kontakt");
   await page.getByLabel("Worum geht es?").selectOption("Folgetermin");
+  await expect(page.getByText("Wichtig für eine sichere Behandlung")).toHaveCount(0);
+  await expect(page.getByLabel("Rasse")).toHaveCount(0);
   await page.getByLabel("Dein Name").fill("Test Halterin");
   await page.getByLabel("Telefon").fill("079 123 45 67");
   await page.getByLabel("E-Mail").fill("halterin@example.ch");
-  await page.getByLabel("Name deines Hundes").fill("Bello");
-  await page.getByLabel("Was hat sich seit dem letzten Termin verändert?").fill("Läuft besser.");
-  await page.getByRole("group", { name: /Schmerzen/ }).getByLabel("nein").check();
-  // Sicherheitsfragen bleiben Pflicht: ohne sie wird nichts gesendet
+  // Ohne Namen des Hundes wird nichts gesendet
   await page.getByRole("button", { name: "Anfrage senden" }).click();
   expect(forms).toHaveLength(0);
-  const items = page.getByRole("list").filter({ hasText: "Krampfanfälle" }).getByRole("group");
-  for (let i = 0; i < (await items.count()); i++) await items.nth(i).getByLabel("nein", { exact: true }).check();
+  await page.getByLabel("Name deines Hundes").fill("Bello");
   await page.getByRole("button", { name: "Anfrage senden" }).click();
   await expect(page.getByRole("heading", { name: "Danke für deine Anfrage!" })).toBeVisible();
   expect(forms[0]).toMatchObject({
     subject: "Terminanfrage: Bello (Folgetermin) von Test Halterin",
-    Rasse: "–",
-    Geschlecht: "–",
-    "Veränderung seit dem letzten Termin": "Läuft besser.",
-    "Seit wann": "–",
-    Schmerzen: "nein",
-    "Tierärztlich abgeklärt": "–",
-    "Wichtig für die Behandlung": "überall «nein»",
+    Hund: "Bello",
+    "Neues seit dem letzten Termin": "–",
+    Wunschtermine: "–",
   });
+  expect(forms[0]).not.toHaveProperty("Rasse");
 });
 
 test("Allgemeine Frage: ohne Fragebogen", async ({ page }) => {

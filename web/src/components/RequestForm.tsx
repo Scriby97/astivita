@@ -39,9 +39,6 @@ export function RequestForm({ requestTypes }: { requestTypes: string[] }) {
   const [status, setStatus] = useState<Status>("idle");
   const [type, setType] = useState(requestTypes[0] ?? "");
   const kind = requestKind(type);
-  // Beim Folgetermin ist freiwillig, was sich seit dem ersten Termin nicht ändert
-  const first = kind === "first";
-  const opt = (label: string) => (first ? label : <span>{label} {optional}</span>);
   const [sex, setSex] = useState("");
   const [vet, setVet] = useState("");
   const [health, setHealth] = useState<Record<number, string>>({});
@@ -68,6 +65,21 @@ export function RequestForm({ requestTypes }: { requestTypes: string[] }) {
         setStatus("success");
         return;
       }
+      if (kind === "followUp") {
+        await sendForm({
+          subject: `Terminanfrage: ${get("dog")} (${get("type")}) von ${get("name")}`,
+          botcheck: form.get("botcheck"),
+          Anliegen: get("type"),
+          Name: get("name"),
+          Telefon: get("phone"),
+          email: get("email"),
+          Hund: get("dog"),
+          "Neues seit dem letzten Termin": or(get("news")),
+          Wunschtermine: or(get("dates")),
+        });
+        setStatus("success");
+        return;
+      }
       await sendForm({
         subject: `Terminanfrage: ${get("dog")} (${get("type")}) von ${get("name")}`,
         botcheck: form.get("botcheck"),
@@ -78,17 +90,17 @@ export function RequestForm({ requestTypes }: { requestTypes: string[] }) {
         email: get("email"),
         // 2 Hund
         Hund: get("dog"),
-        Rasse: or(get("breed")),
-        Alter: or(get("age")),
-        "Gewicht (ca.)": or(get("weight")),
-        Geschlecht: get("sex") ? [get("sex"), form.get("neutered") ? "kastriert / sterilisiert" : "nicht kastriert / sterilisiert"].join(", ") : "–",
+        Rasse: get("breed"),
+        Alter: get("age"),
+        "Gewicht (ca.)": get("weight"),
+        Geschlecht: [get("sex"), form.get("neutered") ? "kastriert / sterilisiert" : "nicht kastriert / sterilisiert"].join(", "),
         ...(get("sex") === "Hündin" && { "Läufig / trächtig": get("female") }),
         // 3 Grund der Anfrage
-        [first ? "Problem" : "Veränderung seit dem letzten Termin"]: get("problem"),
-        "Seit wann": or([get("onset"), get("since")].filter(Boolean).join(", seit ")),
+        Problem: get("problem"),
+        "Seit wann": [get("onset"), get("since")].filter(Boolean).join(", seit "),
         Schmerzen: get("pain"),
         "Tierärztlich abgeklärt":
-          get("vet") === "ja" ? `ja – Praxis: ${get("vetPractice")}` : or(get("vet")),
+          get("vet") === "ja" ? `ja – Praxis: ${get("vetPractice")}` : "nein",
         "Rücksprache mit Tierarzt erlaubt": form.get("vetContact") ? "ja" : "nein",
         // 4 Wichtig für eine sichere Behandlung
         "Wichtig für die Behandlung": flagged.length ? `Bitte beachten: ${flagged.join(", ")}` : "überall «nein»",
@@ -123,7 +135,7 @@ export function RequestForm({ requestTypes }: { requestTypes: string[] }) {
           {kind === "question"
             ? "Schreib mir deine Frage, ich melde mich bei dir."
             : kind === "followUp"
-              ? "Für einen Folgetermin genügen die Angaben, die sich seit dem letzten Termin ändern können. Freiwillige Felder sind markiert."
+              ? "Für einen Folgetermin genügt der Name deines Hundes – die übrigen Angaben habe ich vom ersten Termin."
               : "Bitte fülle die Anfrage vollständig aus. Nur so kann ich den Termin passend planen und deinen Hund sicher behandeln."}
         </p>
       </div>
@@ -161,6 +173,20 @@ export function RequestForm({ requestTypes }: { requestTypes: string[] }) {
           Deine Frage
           <textarea name="question" required rows={6} className={inputClass} />
         </label>
+      ) : kind === "followUp" ? (
+        <>
+          <Section number={2} title="Hund">
+            <label className={labelClass}>
+              Name deines Hundes
+              <input name="dog" required className={inputClass} />
+            </label>
+            <label className={labelClass}>
+              <span>Gibt es seit dem letzten Termin etwas Neues? {optional}</span>
+              <textarea name="news" rows={4} placeholder="z. B. läuft besser, neue Medikamente, war beim Tierarzt" className={inputClass} />
+            </label>
+          </Section>
+          <DatesField />
+        </>
       ) : (
         <>
           <Section number={2} title="Hund">
@@ -170,19 +196,19 @@ export function RequestForm({ requestTypes }: { requestTypes: string[] }) {
                 <input name="dog" required className={inputClass} />
               </label>
               <label className={labelClass}>
-                {opt("Rasse")}
-                <input name="breed" required={first} placeholder="z. B. Labrador oder Mischling" className={inputClass} />
+                Rasse
+                <input name="breed" required placeholder="z. B. Labrador oder Mischling" className={inputClass} />
               </label>
               <label className={labelClass}>
-                {opt("Alter")}
-                <input name="age" required={first} placeholder="z. B. 9 Jahre" className={inputClass} />
+                Alter
+                <input name="age" required placeholder="z. B. 9 Jahre" className={inputClass} />
               </label>
               <label className={labelClass}>
-                {opt("Gewicht (ca.)")}
-                <input name="weight" required={first} placeholder="z. B. 30 kg" className={inputClass} />
+                Gewicht (ca.)
+                <input name="weight" required placeholder="z. B. 30 kg" className={inputClass} />
               </label>
             </div>
-            <Choice legend="Geschlecht" name="sex" options={["Rüde", "Hündin"]} onChange={setSex} required={first}>
+            <Choice legend="Geschlecht" name="sex" options={["Rüde", "Hündin"]} onChange={setSex}>
               <label className="flex items-center gap-2">
                 <input type="checkbox" name="neutered" className="size-4 accent-navy" />
                 kastriert / sterilisiert
@@ -193,23 +219,23 @@ export function RequestForm({ requestTypes }: { requestTypes: string[] }) {
 
           <Section number={3} title="Grund der Anfrage">
             <label className={labelClass}>
-              {first ? "Was ist das Problem?" : "Was hat sich seit dem letzten Termin verändert?"}
+              Was ist das Problem?
               <textarea
                 name="problem"
                 required
                 rows={4}
-                placeholder={first ? "z. B. lahmt hinten links, Nachsorge nach Operation, Fitness im Alter" : "z. B. läuft besser, aber nach langen Spaziergängen wieder steif"}
+                placeholder="z. B. lahmt hinten links, Nachsorge nach Operation, Fitness im Alter"
                 className={inputClass}
               />
             </label>
-            <Choice legend="Seit wann?" name="onset" options={["plötzlich", "schleichend"]} required={first}>
+            <Choice legend="Seit wann?" name="onset" options={["plötzlich", "schleichend"]}>
               <label className="flex min-w-48 flex-1 items-center gap-2">
                 <span className="shrink-0">seit</span>
-                <input name="since" required={first} aria-label="Seit wann ungefähr?" placeholder="z. B. 3 Wochen" className={inputClass} />
+                <input name="since" required aria-label="Seit wann ungefähr?" placeholder="z. B. 3 Wochen" className={inputClass} />
               </label>
             </Choice>
             <Choice legend="Hat dein Hund Schmerzen?" name="pain" options={["nein", "ja", "weiss nicht"]} />
-            <Choice legend="Tierärztlich abgeklärt?" name="vet" options={["nein", "ja"]} onChange={setVet} required={first}>
+            <Choice legend="Tierärztlich abgeklärt?" name="vet" options={["nein", "ja"]} onChange={setVet}>
               {vet === "ja" && (
                 <label className="flex min-w-48 flex-1 items-center gap-2">
                   <span className="shrink-0">Praxis</span>
@@ -224,7 +250,6 @@ export function RequestForm({ requestTypes }: { requestTypes: string[] }) {
           </Section>
 
           <Section number={4} title="Wichtig für eine sichere Behandlung">
-            {!first && <p className="-mt-1 text-sm text-muted">Bitte auch beim Folgetermin aktuell ausfüllen, hier kann sich etwas geändert haben.</p>}
             <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-2xl border border-line">
               {healthItems.map((item, i) => (
                 <li key={item} className="flex flex-col gap-3 px-4 py-3">
@@ -258,10 +283,7 @@ export function RequestForm({ requestTypes }: { requestTypes: string[] }) {
             </ul>
           </Section>
 
-          <label className={labelClass}>
-            <span>Wann passt es dir? {optional}</span>
-            <input name="dates" placeholder="z. B. Dienstag- oder Donnerstagnachmittag" className={inputClass} />
-          </label>
+          <DatesField />
         </>
       )}
 
@@ -288,6 +310,15 @@ export function RequestForm({ requestTypes }: { requestTypes: string[] }) {
         {status === "sending" ? "Wird gesendet …" : "Anfrage senden"}
       </button>
     </form>
+  );
+}
+
+function DatesField() {
+  return (
+    <label className={labelClass}>
+      <span>Wann passt es dir? {optional}</span>
+      <input name="dates" placeholder="z. B. Dienstag- oder Donnerstagnachmittag" className={inputClass} />
+    </label>
   );
 }
 
