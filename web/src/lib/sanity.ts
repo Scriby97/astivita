@@ -19,7 +19,7 @@ export type RichTextValue = string | { _type: string; _key?: string; [key: strin
 
 export type Price = { _key: string; name: string; duration?: string | null; price?: string | null; text?: string | null };
 
-export type Method = { _key: string; name: string; text?: string | null; image?: SanityImage | null };
+export type Method = { _key: string; name: string; text?: string | null; image?: SanityImage | null; image2?: SanityImage | null };
 
 // Alle Inhalte stehen in einem Dokument «Website» mit einem Reiter pro Seite (studio/schemaTypes/siteSettings.ts)
 export type SiteSettings = {
@@ -77,7 +77,7 @@ export type SiteSettings = {
 const SETTINGS_QUERY = `*[_type == "siteSettings" && _id == "siteSettings"][0]{
   ...,
   // Leere Bildplätze (Bild hinzugefügt, aber keine Datei gewählt) weglassen
-  "methods": methods[]{ _key, name, text, "image": select(defined(image.asset) => image) }
+  "methods": methods[]{ _key, name, text, "image": select(defined(image.asset) => image), "image2": select(defined(image2.asset) => image2) }
 }`;
 
 export async function getSettings(): Promise<SiteSettings> {

@@ -76,16 +76,36 @@ export function MethodsAccordion({ methods }: { methods: Method[] }) {
                 <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </summary>
-            <div className={`grid gap-6 px-5 pb-6 sm:px-7 sm:pb-7 ${m.image ? "md:grid-cols-[1fr_16rem]" : ""}`}>
-              {m.text && <p className="whitespace-pre-line text-lg leading-relaxed text-muted">{m.text}</p>}
-              {m.image && (
-                <Photo image={m.image} alt={m.name} sizes="16rem" crop={{ width: 640, height: 480 }} className="aspect-[4/3] rounded-2xl" />
-              )}
-            </div>
+            <MethodBody method={m} />
+
           </details>
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Aufgeklappte Methode: Text, daneben (Handy: darunter) bis zu zwei Bilder untereinander */
+function MethodBody({ method: m }: { method: Method }) {
+  const images = [m.image, m.image2].filter((image) => image != null);
+  return (
+    <div className={`grid gap-6 px-5 pb-6 sm:px-7 sm:pb-7 ${images.length ? "md:grid-cols-[1fr_16rem]" : ""}`}>
+      {m.text && <p className="whitespace-pre-line text-lg leading-relaxed text-muted">{m.text}</p>}
+      {images.length > 0 && (
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-1">
+          {images.map((image, i) => (
+            <Photo
+              key={i}
+              image={image}
+              alt={images.length > 1 ? `${m.name} (Bild ${i + 1})` : m.name}
+              sizes="(min-width: 768px) 16rem, 50vw"
+              crop={{ width: 640, height: 480 }}
+              className={`aspect-[4/3] rounded-2xl ${images.length === 1 ? "col-span-2 md:col-span-1" : ""}`}
+            />
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 

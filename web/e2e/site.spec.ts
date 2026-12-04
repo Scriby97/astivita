@@ -234,7 +234,8 @@ test("Angebot: Methoden als Akkordeon, Karte auf der Startseite öffnet die pass
   await expect(massage.getByText("Lockert die Muskeln.")).toBeHidden();
   await massage.locator("summary").click();
   await expect(massage.getByText("Lockert die Muskeln.")).toBeVisible();
-  await expect(massage.getByRole("img", { name: "Massage" })).toBeVisible();
+  await expect(massage.getByRole("img", { name: "Massage", exact: true })).toBeVisible();
+  await expect(massage.getByRole("img", { name: "Massage am Rücken" })).toBeVisible();
   await massage.locator("summary").click();
   await expect(massage.getByText("Lockert die Muskeln.")).toBeHidden();
 

@@ -58,7 +58,7 @@ export const siteSettings = defineType({
     defineField({
       name: 'methods',
       title: 'Behandlungsmethoden',
-      description: 'Reihenfolge per Ziehen ändern. Das Bild ist freiwillig und erscheint nur auf der Seite «Angebot».',
+      description: 'Reihenfolge per Ziehen ändern. Bis zu zwei Bilder pro Methode, beide freiwillig; sie erscheinen nur auf der Seite «Angebot».',
       type: 'array',
       group: 'angebot',
       of: [
@@ -67,7 +67,8 @@ export const siteSettings = defineType({
           fields: [
             defineField({name: 'name', title: 'Name', type: 'string', validation: (r) => r.required()}),
             defineField({name: 'text', title: 'Kurzer Text', type: 'text', rows: 3}),
-            defineField({name: 'image', title: 'Bild (freiwillig)', type: 'image', options: {hotspot: true}, fields: [altText]}),
+            defineField({name: 'image', title: 'Bild 1 (freiwillig)', type: 'image', options: {hotspot: true}, fields: [altText]}),
+            defineField({name: 'image2', title: 'Bild 2 (freiwillig)', type: 'image', options: {hotspot: true}, fields: [altText]}),
           ],
           preview: {select: {title: 'name', subtitle: 'text', media: 'image'}},
         }),

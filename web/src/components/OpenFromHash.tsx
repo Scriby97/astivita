@@ -7,10 +7,12 @@ export function OpenFromHash() {
   useEffect(() => {
     const open = () => {
       const id = decodeURIComponent(window.location.hash.slice(1));
-      const details = id ? document.getElementById(id)?.querySelector("details") : null;
-      if (details) {
+      const item = id ? document.getElementById(id) : null;
+      const details = item?.querySelector("details");
+      if (item && details) {
         details.open = true;
-        details.scrollIntoView({ block: "start" });
+        // Den Listeneintrag ansteuern: sein Abstand (scroll-mt) hält den Titel unter der fixen Kopfzeile sichtbar
+        item.scrollIntoView({ block: "start" });
       }
     };
     open();

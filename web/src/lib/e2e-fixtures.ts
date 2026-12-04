@@ -13,7 +13,7 @@ export const e2eSettings: SiteSettings = {
   aboutImage: { ...testImage, alt: "Melinda mit Hund" },
   aboutTeaser: "Kurz über mich für die Startseite.",
   methods: [
-    { _key: "a", name: "Testmassage", text: "Lockert die Muskeln.", image: { ...testImage, alt: "Massage" } },
+    { _key: "a", name: "Testmassage", text: "Lockert die Muskeln.", image: { ...testImage, alt: "Massage" }, image2: { ...testImage, alt: "Massage am Rücken" } },
     { _key: "b", name: "Testtraining", text: "Mehr Kraft und Koordination." },
   ],
   requestTypes: ["Erster Termin", "Folgetermin", "Allgemeine Frage"],
